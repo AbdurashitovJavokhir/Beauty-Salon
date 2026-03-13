@@ -4,11 +4,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import RedirectView
+
+from accounts.views import root_redirect_view
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", RedirectView.as_view(url="/login/", permanent=False), name="root-login"),
+    path("", root_redirect_view, name="root-redirect"),
     path("", include("accounts.urls")),
     path("", include("salons.urls")),
     path("", include("bookings.urls")),

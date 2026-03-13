@@ -1,5 +1,9 @@
 const params = new URLSearchParams(window.location.search);
 const salonId = params.get("id");
+const pathSalonMatch = window.location.pathname.match(/\/salons?\/(\d+)\/?$/);
+const pathSalonId = pathSalonMatch ? pathSalonMatch[1] : null;
+const initialReviewForm = document.getElementById("review-form");
+const pageSalonId = salonId || initialReviewForm?.dataset.salonId || pathSalonId;
 const detail = document.getElementById("detail");
 
 function getCookie(name) {
@@ -192,6 +196,10 @@ function render(data) {
   `;
 
   bindReviewForm(data.id);
+}
+
+if (pageSalonId) {
+  bindReviewForm(pageSalonId);
 }
 
 loadDetail();

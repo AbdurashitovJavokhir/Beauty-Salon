@@ -79,7 +79,7 @@ loginForm?.addEventListener("submit", async (event) => {
     const verifyData = await verifyResponse.json();
     loginMessage.textContent = verifyData.message || "2FA result received.";
     if (verifyResponse.ok) {
-      window.location.href = "/salons/";
+      window.location.href = "/services/";
     }
     return;
   }
@@ -103,7 +103,7 @@ loginForm?.addEventListener("submit", async (event) => {
 
   loginMessage.textContent = data.message || "Login completed.";
   if (response.ok) {
-    window.location.href = "/salons/";
+    window.location.href = "/services/";
   }
 });
 

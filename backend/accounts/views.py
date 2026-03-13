@@ -62,6 +62,12 @@ def _json_or_template(request: HttpRequest, template_name: str, context: dict):
     return render(request, template_name, context)
 
 
+def root_redirect_view(request: HttpRequest):
+    if request.user.is_authenticated:
+        return redirect("salons")
+    return redirect("login")
+
+
 @require_http_methods(["GET", "POST"])
 def register_view(request: HttpRequest):
     if request.method == "GET":

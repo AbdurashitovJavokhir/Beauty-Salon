@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.http import JsonResponse
 from django.db.models import Avg, Count
 from django.shortcuts import redirect, render
@@ -142,6 +143,9 @@ def salon_detail_view(request, salon_id: int):
 def salon_review_create_view(request, salon_id: int):
     salon = Salon.objects.filter(pk=salon_id).first()
     if salon is None:
+        if "application/json" not in request.headers.get("Accept", ""):
+            messages.error(request, "Salon not found.")
+            return redirect("salons")
         return JsonResponse({"message": "Salon not found."}, status=404)
 
     wants_json = "application/json" in request.headers.get("Accept", "")
@@ -149,6 +153,7 @@ def salon_review_create_view(request, salon_id: int):
     if not request.user.is_authenticated:
         if wants_json:
             return JsonResponse({"message": "Please log in to leave a review."}, status=401)
+        messages.error(request, "Please log in to leave a review.")
         return redirect("login")
 
     raw_rating = (request.POST.get("rating") or "").strip()
@@ -157,12 +162,21 @@ def salon_review_create_view(request, salon_id: int):
     try:
         rating = int(raw_rating)
     except ValueError:
+        if not wants_json:
+            messages.error(request, "Please choose a valid star rating.")
+            return redirect("salon-detail", salon_id=salon.id)
         return JsonResponse({"message": "Please choose a valid star rating."}, status=400)
 
     if rating < 1 or rating > 5:
+        if not wants_json:
+            messages.error(request, "Rating must be between 1 and 5.")
+            return redirect("salon-detail", salon_id=salon.id)
         return JsonResponse({"message": "Rating must be between 1 and 5."}, status=400)
 
     if not comment:
+        if not wants_json:
+            messages.error(request, "Please write a comment.")
+            return redirect("salon-detail", salon_id=salon.id)
         return JsonResponse({"message": "Please write a comment."}, status=400)
 
     review = Review.objects.create(user=request.user, salon=salon, rating=rating, comment=comment)
@@ -170,6 +184,10 @@ def salon_review_create_view(request, salon_id: int):
     refreshed = _salons_queryset_with_ratings().filter(pk=salon.id).first()
     average = f"{(refreshed.rating if refreshed and refreshed.rating is not None else ((refreshed.avg_rating if refreshed else 0) or 0)):.1f}"
     review_count = refreshed.review_count if refreshed else salon.reviews.count()
+
+    if not wants_json:
+        messages.success(request, "Review submitted successfully.")
+        return redirect("salon-detail", salon_id=salon.id)
 
     return JsonResponse(
         {

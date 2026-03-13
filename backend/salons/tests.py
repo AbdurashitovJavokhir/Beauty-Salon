@@ -143,6 +143,16 @@ class SalonReviewFlowTests(TestCase):
 		self.assertEqual(response.status_code, 201)
 		self.assertEqual(Review.objects.filter(salon=self.salon).count(), 1)
 
+	def test_html_review_submit_redirects_back_to_salon_detail(self):
+		self.client.login(username="reviewuser", password="StrongPass123")
+		response = self.client.post(
+			f"/salon/{self.salon.id}/reviews/",
+			{"rating": "5", "comment": "Great place"},
+		)
+		self.assertEqual(response.status_code, 302)
+		self.assertEqual(response["Location"], f"/salon/{self.salon.id}/")
+		self.assertEqual(Review.objects.filter(salon=self.salon).count(), 1)
+
 	def test_review_submission_requires_authentication(self):
 		response = self.client.post(
 			f"/salon/{self.salon.id}/reviews/",
