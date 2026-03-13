@@ -95,11 +95,11 @@ form?.addEventListener("submit", async (event) => {
       successScreen.hidden = false;
     }
     setTimeout(() => {
-      window.location.href = data.redirect_to || "/";
+      window.location.href = data.redirect_to || "/salons/";
     }, 2000);
   }
 });
 
 successHomeBtn?.addEventListener("click", () => {
-  window.location.href = "/";
+  window.location.href = "/salons/";
 });
